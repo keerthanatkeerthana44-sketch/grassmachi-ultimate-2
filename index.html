@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>grassmachi 🌿 — your 30-second escape</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+/* ============================================================ TOKENS */
+:root {
+  --g1:#1a4731; --g2:#2d6b4a; --g3:#4a9e6a; --g4:#7ec88a; --g5:#b8ecc0;
+  --sky1:#87ceeb; --sky2:#b8e4f9; --sky3:#d4f1e3;
+  --cream:#f8f4ed; --peach:#ffd4a0; --lavender:#e8d5f5;
+  --white:rgba(255,255,255,0.85); --glass:rgba(255,255,255,0.45);
+  --shadow:rgba(26,71,49,0.18);
+  --fd:'Fraunces',serif; --fn:'Nunito',sans-serif; --ff:'Fredoka One',cursive;
+  --mode-bg:linear-gradient(180deg,#87ceeb 0%,#b8e4f9 35%,#d4f1e3 65%,#a8d8a0 100%);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;overflow-x:hidden;}
+
+body {
+  font-family:var(--fn);
+  background:var(--mode-bg);
+  min-height:100vh;
+  overflow-x:hidden;
+  transition:background 2s ease;
+  cursor:none;
+}
+
+/* ===================== CUSTOM CURSOR */
+#cursor {
+  position:fixed;width:20px;height:20px;
+  border-radius:50%;
+  background:rgba(74,158,106,0.6);
+  border:2px solid rgba(255,255,255,0.8);
+  pointer-events:none;z-index:99999;
+  transform:translate(-50%,-50%);
+  transition:transform 0.1s ease, width 0.2s, height 0.2s, background 0.2s;
+  mix-blend-mode:multiply;
+}
+#cursor.big{width:40px;height:40px;background:rgba(74,158,106,0.3);}
+#cursor-trail {
+  position:fixed;font-size:14px;pointer-events:none;z-index:99998;
+  transform:translate(-50%,-50%);transition:all 0.15s ease;opacity:0.7;
+}
+
+/* ===================== FIXED SKY BG LAYER */
+#sky-bg {
+  position:fixed;inset:0;z-index:0;
+  background:var(--mode-bg);
+  transition:background 2s ease;
+  pointer-events:none;
+}
+
+/* ===================== STARS */
+#stars{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.5s;}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle 2s ease-in-out infinite alternate;}
+@keyframes twinkle{from{opacity:0.2}to{opacity:1}}
+
+/* ===================== SUN/MOON */
+#sunmoon{
+  position:fixed;top:80px;right:60px;z-index:4;
+  width:64px;height:64px;border-radius:50%;
+  background:radial-gradient(circle at 40% 40%,#ffe066,#ffb300);
+  box-shadow:0 0 40px 16px rgba(255,200,0,0.4);
+  transition:all 1.5s ease;pointer-events:none;
+}
+
+/* ===================== PARALLAX FOREST LAYERS */
+#forest-far {
+  position:fixed;bottom:0;left:0;right:0;z-index:2;
+  height:220px;pointer-events:none;
+  background:linear-gradient(to top,#1a4731 0%,#2d6b4a 50%,transparent 100%);
+  opacity:0.5;
+  clip-path:ellipse(55% 100% at 50% 100%);
+}
+#forest-mid {
+  position:fixed;bottom:0;left:0;right:0;z-index:3;
+  height:180px;pointer-events:none;
+  background:linear-gradient(to top,#2d6b4a 0%,#4a9e6a 60%,transparent 100%);
+  clip-path:ellipse(60% 100% at 50% 100%);
+}
+#forest-near {
+  position:fixed;bottom:0;left:0;right:0;z-index:5;
+  height:130px;pointer-events:none;
+  background:linear-gradient(to top,#1a4731 0%,#3a7d44 100%);
+  border-radius:60% 60% 0 0 / 40px 40px 0 0;
+}
+
+/* ===================== FOG */
+#fog {
+  position:fixed;bottom:80px;left:0;right:0;z-index:6;
+  height:80px;pointer-events:none;opacity:0.35;
+  background:linear-gradient(to top,rgba(255,255,255,0.5),transparent);
+  animation:fogDrift 8s ease-in-out infinite alternate;
+}
+@keyframes fogDrift{from{transform:translateX(-20px)}to{transform:translateX(20px)}}
+
+/* ===================== GRASS BLADES */
+#grass-layer {
+  position:fixed;bottom:100px;left:0;right:0;z-index:7;
+  height:80px;display:flex;align-items:flex-end;overflow:hidden;
+  pointer-events:none;
+}
+.gblade{
+  flex-shrink:0;border-radius:50% 50% 0 0;
+  transform-origin:bottom center;
+  animation:swayBlade ease-in-out infinite alternate;
+}
+@keyframes swayBlade{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+
+/* ===================== CLOUDS */
+.cloud{position:fixed;pointer-events:none;z-index:8;animation:driftCloud linear infinite;}
+.cloud-body span{display:block;position:absolute;background:rgba(255,255,255,0.88);border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,0.06);}
+@keyframes driftCloud{from{transform:translateX(0)}to{transform:translateX(calc(100vw + 400px))}}
+
+/* ===================== RAIN */
+#rain-layer{position:fixed;inset:0;z-index:9;pointer-events:none;display:none;overflow:hidden;}
+.raindrop{position:absolute;top:-20px;width:1.5px;border-radius:2px;background:linear-gradient(to bottom,transparent,rgba(120,180,255,0.65));animation:rainFall linear infinite;}
+@keyframes rainFall{from{transform:translateY(-20px)}to{transform:translateY(110vh)}}
+
+/* ===================== RAINBOW */
+#rainbow{
+  position:fixed;left:50%;top:100px;transform:translateX(-50%);
+  width:600px;height:300px;pointer-events:none;z-index:3;
+  opacity:0;transition:opacity 2s;
+}
+#rainbow.show{opacity:0.6;}
+
+/* ===================== LEAVES */
+.leaf{position:fixed;pointer-events:none;z-index:50;animation:leafFall linear forwards;}
+@keyframes leafFall{
+  0%{opacity:1;transform:translateY(0) rotate(0deg) translateX(0);}
+  50%{transform:translateY(45vh) rotate(200deg) translateX(50px);}
+  100%{opacity:0;transform:translateY(95vh) rotate(400deg) translateX(-30px);}
+}
+
+/* ===================== BUTTERFLIES */
+.butterfly{position:fixed;font-size:22px;pointer-events:none;z-index:51;animation:flapButter 0.35s ease-in-out infinite alternate;}
+@keyframes flapButter{from{transform:scaleX(1)}to{transform:scaleX(0.5)}}
+.butterfly.click-catch{animation:catchPop 0.4s ease forwards!important;pointer-events:none;}
+@keyframes catchPop{0%{transform:scale(1);opacity:1}60%{transform:scale(2);opacity:0.6}100%{transform:scale(0);opacity:0}}
+
+/* ===================== FIREFLIES */
+.firefly{position:fixed;width:5px;height:5px;border-radius:50%;background:#ffe066;box-shadow:0 0 8px 4px rgba(255,220,0,0.5);pointer-events:none;z-index:10;animation:ffGlow ease-in-out infinite alternate;}
+@keyframes ffGlow{0%{opacity:0}50%{opacity:1}100%{opacity:0.1}}
+
+/* ===================== SCORE POP */
+.score-pop{position:fixed;font-family:var(--ff);font-size:22px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,0.3);pointer-events:none;z-index:9999;animation:scoreFly 1.2s ease-out forwards;}
+@keyframes scoreFly{from{transform:translateY(0) scale(1);opacity:1}to{transform:translateY(-80px) scale(0.7);opacity:0}}
+
+/* ===================== TOAST */
+#toast{
+  position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(100px);
+  background:rgba(26,71,49,0.92);color:#fff;
+  font-family:var(--ff);font-size:15px;
+  padding:14px 28px;border-radius:999px;z-index:9997;
+  transition:transform 0.4s cubic-bezier(.34,1.56,.64,1);
+  pointer-events:none;white-space:nowrap;
+  box-shadow:0 8px 32px rgba(0,0,0,0.2);
+}
+#toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ===================== NAV */
+#nav {
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px 32px;
+  background:rgba(255,255,255,0.25);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(255,255,255,0.4);
+}
+.nav-logo{font-family:var(--fd);font-size:20px;color:var(--g1);font-weight:700;display:flex;align-items:center;gap:8px;}
+.nav-right{display:flex;align-items:center;gap:12px;}
+
+/* Sound toggle */
+#sound-btn {
+  display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,0.6);border:2px solid rgba(255,255,255,0.7);
+  border-radius:999px;padding:8px 16px;cursor:pointer;
+  font-family:var(--ff);font-size:13px;color:var(--g1);
+  transition:all 0.2s;
+}
+#sound-btn:hover{background:rgba(255,255,255,0.9);}
+#sound-btn.on{background:var(--g1);color:#fff;border-color:var(--g1);}
+
+/* Volume slider */
+#vol-wrap{display:flex;align-items:center;gap:6px;opacity:0;pointer-events:none;transition:opacity 0.3s;}
+#vol-wrap.show{opacity:1;pointer-events:all;}
+#vol-slider{width:70px;accent-color:var(--g1);cursor:pointer;}
+
+/* ===================== MAIN SCROLL CONTENT */
+#content{position:relative;z-index:100;pointer-events:none;}
+#content > *{pointer-events:all;}
+
+/* ===================== LANDING SECTION */
+#landing {
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:100px 24px 240px;
+  position:relative;
+}
+.landing-badge {
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,0.5);backdrop-filter:blur(8px);
+  border:1.5px solid rgba(255,255,255,0.6);
+  border-radius:999px;padding:8px 20px;
+  font-family:var(--ff);font-size:13px;color:var(--g1);
+  margin-bottom:28px;
+  animation:fadeUp 0.8s ease both;letter-spacing:0.5px;
+}
+#landing h1 {
+  font-family:var(--fd);
+  font-size:clamp(44px,9vw,110px);
+  color:var(--g1);line-height:1.0;
+  margin-bottom:20px;
+  animation:fadeUp 0.9s ease 0.1s both;
+  text-shadow:0 4px 24px rgba(26,71,49,0.12);
+}
+#landing h1 em{font-style:italic;color:var(--g3);}
+#landing .sub {
+  font-size:clamp(15px,2.5vw,22px);
+  color:var(--g2);max-width:540px;line-height:1.7;
+  margin-bottom:48px;
+  animation:fadeUp 1s ease 0.2s both;opacity:0.85;
+}
+.hero-btns {
+  display:flex;flex-wrap:wrap;justify-content:center;gap:14px;
+  animation:fadeUp 1.1s ease 0.3s both;
+}
+.btn-primary {
+  font-family:var(--ff);font-size:16px;
+  padding:16px 40px;
+  border:none;border-radius:999px;
+  background:var(--g1);color:#fff;cursor:pointer;
+  box-shadow:0 16px 40px -8px rgba(26,71,49,0.4);
+  transition:all 0.2s;display:flex;align-items:center;gap:8px;
+}
+.btn-primary:hover{transform:translateY(-4px);box-shadow:0 24px 48px -8px rgba(26,71,49,0.5);}
+.btn-sec {
+  font-family:var(--ff);font-size:15px;
+  padding:14px 28px;border-radius:999px;cursor:pointer;
+  background:rgba(255,255,255,0.55);backdrop-filter:blur(8px);
+  border:2px solid rgba(255,255,255,0.7);
+  color:var(--g1);transition:all 0.2s;
+}
+.btn-sec:hover{background:rgba(255,255,255,0.85);transform:translateY(-3px);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===================== QUOTE TICKER */
+#quote-bar {
+  position:relative;z-index:110;
+  background:rgba(255,255,255,0.35);backdrop-filter:blur(10px);
+  border-bottom:2px solid rgba(255,255,255,0.5);
+  padding:12px 24px;text-align:center;cursor:pointer;
+  font-family:var(--fd);font-style:italic;
+  font-size:clamp(13px,2vw,17px);color:var(--g1);
+  transition:background 0.2s;
+}
+#quote-bar:hover{background:rgba(255,255,255,0.55);}
+
+/* ===================== SECTIONS */
+.section {
+  padding:80px 24px 100px;
+  position:relative;z-index:105;
+}
+.section-inner{max-width:1100px;margin:0 auto;}
+.sec-title {
+  text-align:center;margin-bottom:56px;
+}
+.sec-title .eyebrow{
+  display:block;font-family:var(--ff);font-size:12px;
+  letter-spacing:3px;color:var(--g3);text-transform:uppercase;margin-bottom:12px;
+}
+.sec-title h2{font-family:var(--fd);font-size:clamp(28px,5vw,52px);color:var(--g1);line-height:1.1;}
+.sec-title h2 em{font-style:italic;color:var(--g3);}
+
+/* ===================== SPIN WHEEL SECTION */
+#wheel-section{
+  background:rgba(255,255,255,0.2);backdrop-filter:blur(10px);
+  border-top:2px dashed rgba(255,255,255,0.5);
+  border-bottom:2px dashed rgba(255,255,255,0.5);
+}
+#wheel-wrap{display:flex;flex-direction:column;align-items:center;gap:28px;}
+#wheel-canvas-wrap{position:relative;}
+#wheel-canvas{border-radius:50%;cursor:pointer;display:block;touch-action:none;}
+#wheel-pointer{
+  position:absolute;top:-18px;left:50%;transform:translateX(-50%);
+  width:0;height:0;
+  border-left:14px solid transparent;
+  border-right:14px solid transparent;
+  border-top:28px solid var(--g1);
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+#wheel-center{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:56px;height:56px;border-radius:50%;
+  background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.15);
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;cursor:pointer;
+  border:3px solid rgba(255,255,255,0.8);
+}
+#spin-btn{
+  font-family:var(--ff);font-size:18px;
+  padding:16px 48px;border:none;border-radius:999px;
+  background:var(--g1);color:#fff;cursor:pointer;
+  box-shadow:0 12px 32px -6px rgba(26,71,49,0.4);
+  transition:all 0.2s;
+}
+#spin-btn:hover{transform:translateY(-3px);box-shadow:0 18px 40px -6px rgba(26,71,49,0.5);}
+#spin-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+#wheel-result {
+  font-family:var(--fd);font-size:22px;color:var(--g1);
+  text-align:center;min-height:32px;font-style:italic;
+}
+
+/* ===================== GARDEN HOBBIES */
+#garden-section{
+  background:linear-gradient(to bottom,rgba(168,232,160,0.25),rgba(212,241,216,0.4));
+  border-top:3px dashed rgba(60,125,68,0.35);
+}
+.hobby-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:24px;max-width:900px;margin:0 auto;}
+.hobby-circle {
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  width:130px;height:130px;border-radius:50%;
+  background:rgba(255,255,255,0.65);backdrop-filter:blur(12px);
+  border:3px solid rgba(255,255,255,0.8);
+  cursor:pointer;transition:all 0.3s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 8px 24px rgba(60,120,60,0.14);
+  text-align:center;position:relative;overflow:hidden;
+  justify-content:center;
+}
+.hobby-circle:hover{transform:translateY(-12px) scale(1.08);box-shadow:0 18px 40px rgba(60,120,60,0.25);background:rgba(255,255,255,0.9);}
+.hobby-circle .icon{font-size:46px;transition:transform 0.3s cubic-bezier(.34,1.56,.64,1);}
+.hobby-circle:hover .icon{transform:scale(1.3) rotate(8deg);}
+.hobby-circle .label{font-family:var(--ff);font-size:12px;color:var(--g1);}
+.hobby-circle .badge{
+  position:absolute;top:4px;right:4px;
+  width:22px;height:22px;border-radius:50%;
+  background:var(--g1);color:#fff;
+  font-size:10px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 8px rgba(0,0,0,0.2);
+}
+
+/* ===================== STRESS METER */
+#stress-section{
+  background:rgba(255,255,255,0.18);backdrop-filter:blur(8px);
+  border-top:2px dashed rgba(255,255,255,0.5);
+  border-bottom:2px dashed rgba(255,255,255,0.5);
+}
+#stress-card {
+  max-width:600px;margin:0 auto;text-align:center;
+  background:rgba(255,255,255,0.55);backdrop-filter:blur(16px);
+  border:2px solid rgba(255,255,255,0.7);border-radius:32px;
+  padding:48px 40px;box-shadow:0 16px 48px rgba(26,71,49,0.12);
+}
+#stress-card h3{font-family:var(--fd);font-size:32px;color:var(--g1);margin-bottom:12px;}
+#stress-card p{color:var(--g2);margin-bottom:32px;line-height:1.7;font-size:15px;}
+.stress-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:28px;}
+.stress-btn {
+  font-family:var(--ff);font-size:14px;
+  padding:12px 24px;border-radius:999px;cursor:pointer;
+  background:rgba(255,255,255,0.6);border:2px solid rgba(255,255,255,0.7);
+  color:var(--g1);transition:all 0.2s;
+}
+.stress-btn:hover{background:rgba(255,255,255,0.9);transform:translateY(-2px);}
+.stress-btn.active{background:var(--g1);color:#fff;border-color:var(--g1);}
+#stress-meter-bar{
+  background:rgba(26,71,49,0.1);border-radius:999px;height:12px;overflow:hidden;margin-bottom:16px;
+}
+#stress-meter-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#7ec88a,#2d6b4a);transition:width 0.8s ease;width:0%;}
+#stress-meter-label{font-family:var(--ff);font-size:13px;color:var(--g3);margin-bottom:24px;}
+
+/* BREATHING ANIMATION */
+#breath-ring {
+  width:100px;height:100px;border-radius:50%;
+  background:radial-gradient(circle,rgba(74,158,106,0.3),transparent);
+  border:3px solid rgba(74,158,106,0.5);
+  margin:0 auto;display:none;align-items:center;justify-content:center;
+  font-family:var(--ff);font-size:13px;color:var(--g1);
+}
+#breath-ring.active{display:flex;animation:breathe 4s ease-in-out infinite alternate;}
+@keyframes breathe{from{transform:scale(0.7);opacity:0.5}to{transform:scale(1.3);opacity:1}}
+
+/* ===================== FUNNY FEATURES */
+#funny-section{background:rgba(255,255,255,0.15);}
+.funny-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;max-width:960px;margin:0 auto;}
+.funny-card {
+  background:rgba(255,255,255,0.6);backdrop-filter:blur(12px);
+  border:2px solid rgba(255,255,255,0.75);border-radius:24px;
+  padding:28px;text-align:center;cursor:pointer;
+  transition:all 0.25s;box-shadow:0 8px 24px rgba(26,71,49,0.1);
+}
+.funny-card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(26,71,49,0.18);background:rgba(255,255,255,0.85);}
+.funny-card .ico{font-size:44px;margin-bottom:14px;display:block;transition:transform 0.3s;}
+.funny-card:hover .ico{transform:scale(1.2) rotate(-5deg);}
+.funny-card h4{font-family:var(--ff);font-size:15px;color:var(--g1);margin-bottom:8px;}
+.funny-card p{font-size:12px;color:var(--g2);line-height:1.6;opacity:0.8;}
+
+/* ===================== MEDITATION TIMER (WOW FEATURE) */
+#meditation-section{
+  background:rgba(255,255,255,0.2);backdrop-filter:blur(8px);
+  border-top:2px dashed rgba(255,255,255,0.5);
+}
+#med-card {
+  max-width:500px;margin:0 auto;text-align:center;
+  background:rgba(255,255,255,0.55);backdrop-filter:blur(20px);
+  border:2px solid rgba(255,255,255,0.75);border-radius:36px;
+  padding:52px 40px;box-shadow:0 20px 60px rgba(26,71,49,0.14);
+}
+#med-timer-ring {
+  width:180px;height:180px;border-radius:50%;
+  border:6px solid rgba(74,158,106,0.2);
+  margin:0 auto 32px;position:relative;display:flex;align-items:center;justify-content:center;
+}
+#med-timer-svg {
+  position:absolute;inset:-3px;width:calc(100%+6px);height:calc(100%+6px);
+  transform:rotate(-90deg);
+}
+#med-timer-circle {
+  fill:none;stroke:var(--g3);stroke-width:5;
+  stroke-linecap:round;stroke-dasharray:534;stroke-dashoffset:534;
+  transition:stroke-dashoffset 1s linear;
+}
+#med-time-display{font-family:var(--fd);font-size:42px;color:var(--g1);line-height:1;}
+#med-label{font-family:var(--fn);font-size:12px;color:var(--g3);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
+#med-card h3{font-family:var(--fd);font-size:28px;color:var(--g1);margin-bottom:10px;}
+#med-card .sub-p{font-size:14px;color:var(--g2);margin-bottom:28px;line-height:1.7;}
+.med-opts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:20px;}
+.med-opt-btn {
+  font-family:var(--ff);font-size:13px;
+  padding:8px 18px;border-radius:999px;cursor:pointer;
+  background:rgba(255,255,255,0.6);border:2px solid rgba(255,255,255,0.7);
+  color:var(--g1);transition:all 0.2s;
+}
+.med-opt-btn:hover,.med-opt-btn.active{background:var(--g1);color:#fff;border-color:var(--g1);}
+#med-start {
+  font-family:var(--ff);font-size:16px;
+  padding:14px 40px;border:none;border-radius:999px;
+  background:var(--g1);color:#fff;cursor:pointer;
+  box-shadow:0 12px 32px -6px rgba(26,71,49,0.4);
+  transition:all 0.2s;margin-top:8px;
+}
+#med-start:hover{transform:translateY(-3px);}
+#med-mood-q{margin-top:20px;font-family:var(--fd);font-style:italic;font-size:16px;color:var(--g2);min-height:28px;}
+
+/* ===================== TOOLBAR */
+#toolbar {
+  position:fixed;bottom:0;left:0;right:0;z-index:201;
+  display:flex;justify-content:center;align-items:center;
+  gap:6px;flex-wrap:nowrap;overflow-x:auto;
+  padding:10px 12px;
+  background:rgba(255,255,255,0.4);backdrop-filter:blur(14px);
+  border-top:2px solid rgba(255,255,255,0.5);
+  box-shadow:0 -4px 20px rgba(0,0,0,0.06);
+}
+.tool-btn {
+  font-family:var(--ff);font-size:12px;
+  padding:9px 16px;border-radius:999px;cursor:pointer;
+  background:rgba(255,255,255,0.65);border:2px solid rgba(255,255,255,0.75);
+  color:var(--g1);transition:all 0.18s;white-space:nowrap;flex-shrink:0;
+  box-shadow:0 3px 10px rgba(26,71,49,0.1);
+}
+.tool-btn:hover{background:rgba(255,255,255,0.95);transform:translateY(-2px);}
+.tool-btn.active{background:var(--g1);color:#fff;border-color:var(--g1);}
+
+/* ===================== COUNTER BAR */
+#counter-bar {
+  position:fixed;top:56px;left:0;right:0;z-index:199;
+  display:flex;justify-content:center;align-items:center;gap:20px;flex-wrap:wrap;
+  padding:10px 16px;
+  background:rgba(255,255,255,0.35);backdrop-filter:blur(10px);
+  border-bottom:1.5px solid rgba(255,255,255,0.5);
+  overflow-x:auto;
+}
+.citem{display:flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0;}
+.cnum{font-family:var(--ff);font-size:17px;color:var(--g1);}
+.clabel{font-size:10px;color:#444;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;}
+
+/* ===================== RESPONSIVE */
+@media(max-width:700px){
+  #nav{padding:12px 16px;}
+  .nav-logo{font-size:16px;}
+  #sound-btn{font-size:11px;padding:7px 12px;}
+  #vol-slider{width:55px;}
+  .tool-btn{font-size:10px;padding:7px 10px;}
+  .hobby-grid{grid-template-columns:repeat(4,1fr);gap:14px;}
+  .hobby-circle{width:80px;height:80px;}
+  .hobby-circle .icon{font-size:28px;}
+  .hobby-circle .label{font-size:9px;}
+  .funny-grid{grid-template-columns:1fr 1fr;}
+  #med-card{padding:36px 24px;}
+  #stress-card{padding:32px 20px;}
+  .hero-btns{flex-direction:column;align-items:center;}
+  #counter-bar{gap:12px;}
+  .cnum{font-size:14px;}
+  #landing h1{font-size:clamp(36px,10vw,64px);}
+}
+
+/* ===================== SCROLL REVEAL */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 0.6s ease,transform 0.6s ease;}
+.reveal.vis{opacity:1;transform:none;}
+
+/* ===================== DETOX OVERLAY */
+#detox-overlay {
+  position:fixed;inset:0;z-index:500;
+  background:rgba(26,71,49,0.96);
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:32px;
+}
+#detox-overlay.show{display:flex;}
+#detox-overlay h2{font-family:var(--fd);font-size:clamp(28px,6vw,56px);color:#fff;margin-bottom:20px;}
+#detox-overlay p{color:rgba(255,255,255,0.8);font-size:16px;max-width:440px;line-height:1.8;margin-bottom:32px;}
+#detox-close{font-family:var(--ff);font-size:15px;padding:14px 32px;border:none;border-radius:999px;background:#fff;color:var(--g1);cursor:pointer;}
+
+/* ===================== NATURE ACCEPTED */
+#accepted-overlay {
+  position:fixed;inset:0;z-index:501;
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:32px;
+  background:radial-gradient(circle,rgba(93,186,106,0.3),rgba(26,71,49,0.7));
+  backdrop-filter:blur(8px);
+}
+#accepted-overlay.show{display:flex;}
+#accepted-overlay h2{font-family:var(--fd);font-size:clamp(32px,7vw,72px);color:#fff;margin-bottom:16px;animation:fadeUp 0.6s ease both;}
+#accepted-overlay p{color:rgba(255,255,255,0.9);font-size:17px;max-width:440px;line-height:1.8;margin-bottom:32px;animation:fadeUp 0.7s ease 0.1s both;}
+#accepted-close{font-family:var(--ff);font-size:15px;padding:14px 32px;border:none;border-radius:999px;background:rgba(255,255,255,0.9);color:var(--g1);cursor:pointer;animation:fadeUp 0.8s ease 0.2s both;}
+
+/* ===================== SOUND CANVAS for visualizer */
+#sound-vis{position:fixed;bottom:52px;right:16px;z-index:202;pointer-events:none;opacity:0;transition:opacity 0.4s;}
+#sound-vis.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- ===== CURSOR ===== -->
+<div id="cursor"></div>
+<div id="cursor-trail">🌿</div>
+
+<!-- ===== OVERLAYS ===== -->
+<div id="detox-overlay">
+  <h2>🌿 Internet Detox Mode</h2>
+  <p>You have been successfully disconnected from the internet.<br>Nature has taken over your device.<br>Please touch some grass before continuing.</p>
+  <div style="font-family:'Fredoka One',cursive;font-size:80px;margin:20px 0;">🌳</div>
+  <button id="detox-close" onclick="closeDetox()">I Touched Grass. Let Me Back In. 🌿</button>
+</div>
+<div id="accepted-overlay">
+  <div style="font-size:80px;margin-bottom:16px;animation:fadeUp 0.5s both;">🌳</div>
+  <h2>Nature Has Accepted You.</h2>
+  <p>You have transcended the internet. The trees have claimed you. You are now officially a plant parent, a bird friend, and a cloud enthusiast.</p>
+  <button id="accepted-close" onclick="closeAccepted()">Become One With Forest 💚</button>
+</div>
+
+<!-- ===== FIXED SCENE ELEMENTS ===== -->
+<div id="sky-bg"></div>
+<div id="stars"></div>
+<div id="sunmoon"></div>
+<div id="forest-far"></div>
+<div id="forest-mid"></div>
+<div id="rain-layer"></div>
+<div id="rainbow">
+  <svg viewBox="0 0 600 300" fill="none">
+    <path d="M10 290 Q300 -80 590 290" stroke="#ff5555" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <path d="M30 290 Q300 -50 570 290" stroke="#ff8800" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <path d="M52 290 Q300 -20 548 290" stroke="#ffee00" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <path d="M74 290 Q300  8  526 290" stroke="#44cc44" stroke-width="13" fill="none" stroke-linecap="round"/>
+    <path d="M96 290 Q300  36 504 290" stroke="#4488ff" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <path d="M116 290 Q300 60 484 290" stroke="#aa44ff" stroke-width="11" fill="none" stroke-linecap="round"/>
+  </svg>
+</div>
+<div id="cloud-layer" style="position:fixed;inset:0;z-index:8;pointer-events:none;"></div>
+<div id="grass-layer"></div>
+<div id="fog"></div>
+<div id="forest-near"></div>
+<div id="firefly-layer" style="position:fixed;inset:0;z-index:11;pointer-events:none;"></div>
+<div id="butterfly-layer" style="position:fixed;inset:0;z-index:12;pointer-events:none;"></div>
+<canvas id="sound-vis" width="80" height="40"></canvas>
+
+<!-- ===== NAV ===== -->
+<nav id="nav">
+  <div class="nav-logo">🌿 grassmachi</div>
+  <div class="nav-right">
+    <button id="sound-btn" onclick="toggleSound()">🔇 Sounds Off</button>
+    <div id="vol-wrap">
+      <span style="font-size:12px;color:var(--g1);">🔊</span>
+      <input id="vol-slider" type="range" min="0" max="1" step="0.05" value="0.4" oninput="setVolume(this.value)">
+    </div>
+  </div>
+</nav>
+
+<!-- ===== QUOTE BAR ===== -->
+<div id="quote-bar" style="position:fixed;top:56px;left:0;right:0;z-index:200;" onclick="newQuote()">
+  <span>🌿 </span><span id="quote-txt">Grass has seen less screen time than you.</span><span style="opacity:0.4;font-size:11px;font-family:var(--fn);"> · click</span>
+</div>
+
+<!-- ===== COUNTER BAR ===== -->
+<div id="counter-bar">
+  <div class="citem"><span>⏱️</span><div><div class="cnum" id="ct-timer">00:00</div><div class="clabel">online</div></div></div>
+  <div class="citem"><span>🌱</span><div><div class="cnum" id="ct-plant">0</div><div class="clabel">watered</div></div></div>
+  <div class="citem"><span>🐦</span><div><div class="cnum" id="ct-bird">0</div><div class="clabel">birds</div></div></div>
+  <div class="citem"><span>🦋</span><div><div class="cnum" id="ct-butter">0</div><div class="clabel">caught</div></div></div>
+  <div class="citem"><span>🎯</span><div><div class="cnum" id="ct-hobby">0</div><div class="clabel">hobbies</div></div></div>
+  <div class="citem"><span>🌀</span><div><div class="cnum" id="ct-spin">0</div><div class="clabel">spins</div></div></div>
+</div>
+
+<!-- ===== MAIN SCROLLABLE CONTENT ===== -->
+<div id="content">
+
+  <!-- ===== LANDING ===== -->
+  <section id="landing">
+    <div class="landing-badge">🌿 Your 30-second escape from the internet</div>
+    <h1>Touch Grass.<br><em>Feel Better.</em></h1>
+    <p class="sub">A cozy digital forest where your mind unwinds, your eyes breathe, and your soul remembers that wifi doesn't grow in trees.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="touchGrass(event)">🌱 Touch Grass</button>
+      <button class="btn-sec" onclick="activateRelax()">🧘 Relax Mode</button>
+      <button class="btn-sec" onclick="forestWalk()">🌳 Forest Walk</button>
+    </div>
+  </section>
+
+  <!-- ===== SPIN WHEEL ===== -->
+  <section class="section" id="wheel-section">
+    <div class="section-inner">
+      <div class="sec-title reveal">
+        <span class="eyebrow">✨ What to do today?</span>
+        <h2>Spin the <em>Forest Wheel</em></h2>
+      </div>
+      <div id="wheel-wrap" class="reveal">
+        <div id="wheel-canvas-wrap">
+          <div id="wheel-pointer"></div>
+          <canvas id="wheel-canvas" width="420" height="420"></canvas>
+          <div id="wheel-center" onclick="spinWheel()">✨</div>
+        </div>
+        <button id="spin-btn" onclick="spinWheel()">🌀 Spin the Wheel!</button>
+        <div id="wheel-result"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== GARDEN HOBBIES ===== -->
+  <section class="section" id="garden-section">
+    <div class="section-inner">
+      <div class="sec-title reveal">
+        <span class="eyebrow">🌸 Garden Life</span>
+        <h2>Pick a <em>Hobby</em> today</h2>
+      </div>
+      <div class="hobby-grid reveal" id="hobby-grid"></div>
+    </div>
+  </section>
+
+  <!-- ===== STRESS METER ===== -->
+  <section class="section" id="stress-section">
+    <div class="section-inner">
+      <div id="stress-card" class="reveal">
+        <h3>😤 Stress Level</h3>
+        <p>How are you actually feeling right now? Let the forest know.</p>
+        <div class="stress-btns">
+          <button class="stress-btn" onclick="setStress(10,'😌 Peaceful')">😌 Peaceful</button>
+          <button class="stress-btn" onclick="setStress(30,'😐 Meh')">😐 Meh</button>
+          <button class="stress-btn" onclick="setStress(60,'😰 Stressed')">😰 Stressed</button>
+          <button class="stress-btn active" onclick="setStress(90,'🤯 Burnt Out')">🤯 Burnt Out</button>
+        </div>
+        <div id="stress-meter-bar"><div id="stress-meter-fill"></div></div>
+        <div id="stress-meter-label">Nature is calibrating your vibe...</div>
+        <div id="breath-ring" style="margin-top:24px;"><span id="breath-txt">Breathe</span></div>
+        <div id="stress-quote" style="margin-top:20px;font-family:'Fraunces',serif;font-style:italic;font-size:16px;color:var(--g2);min-height:30px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MEDITATION TIMER ===== -->
+  <section class="section" id="meditation-section">
+    <div class="section-inner">
+      <div id="med-card" class="reveal">
+        <h3>🌙 Meditation Timer</h3>
+        <p class="sub-p">The one feature that makes you actually stop. Set it. Breathe. Come back a different person.</p>
+        <div id="med-timer-ring">
+          <svg id="med-timer-svg" viewBox="0 0 186 186">
+            <circle cx="93" cy="93" r="85" id="med-timer-circle"/>
+          </svg>
+          <div>
+            <div id="med-time-display">05:00</div>
+            <div id="med-label">minutes</div>
+          </div>
+        </div>
+        <div class="med-opts">
+          <button class="med-opt-btn active" onclick="setMedTime(5,this)">5 min</button>
+          <button class="med-opt-btn" onclick="setMedTime(10,this)">10 min</button>
+          <button class="med-opt-btn" onclick="setMedTime(15,this)">15 min</button>
+          <button class="med-opt-btn" onclick="setMedTime(20,this)">20 min</button>
+        </div>
+        <button id="med-start" onclick="toggleMed()">▶ Begin Session</button>
+        <div id="med-mood-q"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FUNNY FEATURES ===== -->
+  <section class="section" id="funny-section">
+    <div class="section-inner">
+      <div class="sec-title reveal">
+        <span class="eyebrow">🌀 Emergency Nature</span>
+        <h2>Funny <em>Features</em></h2>
+      </div>
+      <div class="funny-grid">
+        <div class="funny-card reveal" onclick="activateDetox()">
+          <span class="ico">🌐</span>
+          <h4>Internet Detox Mode</h4>
+          <p>Simulate going offline. Touch grass before re-entering the internet.</p>
+        </div>
+        <div class="funny-card reveal" onclick="emergencyGrass()">
+          <span class="ico">🚨</span>
+          <h4>Emergency Grass Button</h4>
+          <p>For when you've been online 14 hours and your soul is leaving your body.</p>
+        </div>
+        <div class="funny-card reveal" onclick="goOutsideReminder()">
+          <span class="ico">⏰</span>
+          <h4>Go Outside Reminder</h4>
+          <p>Your device will aggressively remind you that outside exists and it's free.</p>
+        </div>
+        <div class="funny-card reveal" onclick="showOnlineTooLong()">
+          <span class="ico">📺</span>
+          <h4>Online Too Long Alert</h4>
+          <p>Warning: you have been staring at screens longer than most plants live.</p>
+        </div>
+        <div class="funny-card reveal" onclick="natureAccepted()">
+          <span class="ico">🌳</span>
+          <h4>Nature Has Accepted You</h4>
+          <p>Get your official certification that you are now a forest creature.</p>
+        </div>
+        <div class="funny-card reveal" onclick="runForestWalk()">
+          <span class="ico">🏃</span>
+          <h4>Simulated Forest Walk</h4>
+          <p>Walk through a procedural forest without leaving your couch. You're welcome.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- footer spacer -->
+  <div style="height:80px;"></div>
+</div>
+
+<!-- ===== TOOLBAR ===== -->
+<div id="toolbar">
+  <button class="tool-btn active" id="btn-day"     onclick="setMode('day')">    ☀️ Day</button>
+  <button class="tool-btn"        id="btn-morning" onclick="setMode('morning')">🌅 Morn</button>
+  <button class="tool-btn"        id="btn-sunset"  onclick="setMode('sunset')"> 🌇 Sunset</button>
+  <button class="tool-btn"        id="btn-night"   onclick="setMode('night')">  🌙 Night</button>
+  <button class="tool-btn"        id="btn-rain"    onclick="setMode('rain')">   🌧️ Rain</button>
+  <button class="tool-btn"        onclick="spawnButterflies()">🦋 Flap</button>
+  <button class="tool-btn"        onclick="releaseLeaves()">   🍂 Leaves</button>
+  <button class="tool-btn"        onclick="addCloud()">        ☁️ Cloud</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================================================ DATA ================================================ */
+const QUOTES = [
+  "Grass has seen less screen time than you. 🌿",
+  "Your eyes need trees. Your soul needs dirt. 🌳",
+  "NPCs touch grass. Why not you? 🎮",
+  "Bro is running on 3% battery. The charger is outside. 🔋",
+  "You have seen more loading screens than sunsets. Fix that. 🌄",
+  "The birds are tweeting. Not on X. Outside. 🐦",
+  "Outside.exe is available. Would you like to install? 🖥️",
+  "Touch grass. Not as a meme. Actually touch it. It's free. 💸",
+  "The sky has no notification badges. Go look at it. 🌤️",
+  "Even snails go outside. Just saying. 🐌",
+  "Nature has a 60fps no-lag experience. And it's free. 🎯",
+  "Touching grass improves FPS in life. Trust me. 📊",
+  "Your mental health.exe needs an update. It's called: go outside. 🌲",
+  "Grass doesn't ask for likes. But you should still touch it. 💚",
+  "The forest called. You should answer. 📞🌳",
+  "You've been staring at rectangles all day. Look at a cloud. ☁️",
+  "Plants photosynthesize. What are you doing? 🌱",
+  "Your ancestors lived outside. They were built different. 🏕️",
+  "Nature is free. Therapy is expensive. Walk outside first. 🌿",
+  "Ctrl+Alt+Grass to refresh. 🔄",
+];
+
+const STRESS_QUOTES = {
+  10: ["You are one with the forest. The trees respect you. 🌳", "Your aura is grass-green today. Beautiful. 🌿", "Peaceful soul detected. Nature approves. ☮️"],
+  30: ["Meh is just the pre-game to vibing. You'll get there. 🌿", "The forest says: take 3 deep breaths. We'll wait. 🌲", "Neutral detected. Let the breeze reset you. 🍃"],
+  60: ["Rain heals. Let it. The storm always clears. 🌧️", "Even the biggest trees bend in wind. Breathe. 🌳", "Stressed? Good. That means you care. Now let go. 🍃"],
+  90: ["EMERGENCY GRASS DETECTED. Deploying nature. 🌿🌿🌿", "You are one Red Bull away from becoming a houseplant. Come outside. 🌱", "Nature has been patiently waiting. Now it insists. 🌳"],
+};
+
+const HOBBIES = [
+  {name:'Reading',icon:'📚',key:'reading'},
+  {name:'Playing',icon:'🎮',key:'playing'},
+  {name:'Water',icon:'💧',key:'water'},
+  {name:'Sleep',icon:'😴',key:'sleep'},
+  {name:'Study',icon:'🎓',key:'study'},
+  {name:'Meditate',icon:'🧘',key:'meditate'},
+  {name:'Art',icon:'🎨',key:'art'},
+  {name:'Yoga',icon:'🤸',key:'yoga'},
+];
+
+const WHEEL_ITEMS = [
+  "Call Someone","Write a Toast","Make Things!","Sunrise Watch",
+  "Sunset Watch","Picnic!","Make a Sauce","Short Story",
+  "Gratitude Walk","Watch a Doc","Dream Home","Dinner Party!",
+  "Forest Walk","Cloud Watch","Star Gaze","Draw a Leaf",
+];
+
+const WHEEL_COLORS = [
+  "#b8e8d0","#ffd4b8","#b8d4f8","#d4f0b8",
+  "#f8d4e8","#e8d4f8","#f8f0b8","#b8f0e8",
+  "#f8c8c8","#c8d8f8","#d8f8c8","#f8d8c8",
+  "#e8c8f8","#c8f8d8","#f8e8c8","#c8e8f8",
+];
+
+const HOBBY_MSGS = {
+  reading:['📚 Wisdom +10!','📖 You read! Incredible!','🧠 Big brain moment!'],
+  playing:['🎮 Fun activated!','😄 Joy unlocked!','🎉 +20 happiness!'],
+  water:['💧 Hydrated!','💙 H2O secured!','😊 Body: thank you!'],
+  sleep:['😴 Recharged!','⚡ Energy restored!','🌙 Nap time approved!'],
+  study:['🎓 Focus mode!','🧠 Getting smarter!','📝 Grind = growth!'],
+  meditate:['🧘 Inner peace!','✨ Zen activated!','🌸 Calm = superpower!'],
+  art:['🎨 Artist awakened!','✨ Beauty created!','🖼️ Masterpiece!'],
+  yoga:['🤸 Body stretched!','💪 Flex++ achieved!','🌟 Balance found!'],
+};
+
+const LEAF_EMOJIS = ['🍃','🍂','🍁','🌿','🌾'];
+const BUTTERFLY_EMOJIS = ['🦋','🦋','🦋','🪲','🐝'];
+const MODES = {
+  day:     {bg:'linear-gradient(180deg,#87ceeb 0%,#b8e4f9 35%,#d4f1e3 65%,#a8d8a0 100%)',sun:'radial-gradient(circle at 40% 40%,#ffe066,#ffb300)',glow:'0 0 40px 16px rgba(255,200,0,0.45)',stars:0,ff:0},
+  morning: {bg:'linear-gradient(180deg,#ffe0a0 0%,#ffcc70 30%,#b5e8a0 70%,#7dc96a 100%)',sun:'radial-gradient(circle at 40% 40%,#ffb347,#ff7043)',glow:'0 0 40px 16px rgba(255,140,0,0.4)',stars:0,ff:0},
+  sunset:  {bg:'linear-gradient(180deg,#ff7043 0%,#ff8c69 25%,#ffb347 50%,#7dc96a 100%)',sun:'radial-gradient(circle at 40% 40%,#ff8c69,#ff4500)',glow:'0 0 50px 20px rgba(255,80,0,0.4)',stars:0,ff:0},
+  night:   {bg:'linear-gradient(180deg,#0d1b2a 0%,#1a2a4a 40%,#2d4a6b 70%,#2a5c3a 100%)',sun:'radial-gradient(circle at 38% 38%,#e8e8d0,#bfc0a0)',glow:'0 0 30px 10px rgba(200,210,180,0.4)',stars:1,ff:1},
+  rain:    {bg:'linear-gradient(180deg,#607d8b 0%,#78909c 40%,#90a4ae 70%,#6a9b72 100%)',sun:'radial-gradient(circle at 40% 40%,#b0bec5,#78909c)',glow:'0 0 20px 6px rgba(120,140,160,0.3)',stars:0,ff:0},
+};
+
+/* ================================================ STATE ================================================ */
+let plantWaters=0, birdsFed=0, butterfliesCaught=0, hobbyDone=0, spinCount=0;
+let currentMode='day', rainActive=false, soundOn=false, medRunning=false;
+let medTotalSecs=300, medSecsLeft=300, medInterval=null;
+let hobbyScores={};
+let startTime=Date.now();
+let wheelAngle=0, wheelSpinning=false;
+let stressLevel=90;
+HOBBIES.forEach(h=>hobbyScores[h.key]=0);
+
+/* ================================================ CURSOR ================================================ */
+const cur=document.getElementById('cursor');
+const trail=document.getElementById('cursor-trail');
+let mx=0,my=0,tx=0,ty=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+});
+setInterval(()=>{
+  tx+=(mx-tx)*0.12;ty+=(my-ty)*0.12;
+  trail.style.left=tx+'px';trail.style.top=ty+'px';
+},16);
+document.querySelectorAll('button,a,.hobby-circle,.funny-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>cur.classList.add('big'));
+  el.addEventListener('mouseleave',()=>cur.classList.remove('big'));
+});
+
+/* ================================================ GRASS ================================================ */
+(function buildGrass(){
+  const g=document.getElementById('grass-layer');
+  const greens=['#2d6b4a','#3a7d44','#4a9e6a','#5dba6a','#7ec88a','#1a4731'];
+  for(let i=0;i<220;i++){
+    const b=document.createElement('div');b.className='gblade';
+    const h=25+Math.random()*75, w=4+Math.random()*9;
+    const c=greens[Math.floor(Math.random()*greens.length)];
+    b.style.cssText=`width:${w}px;height:${h}px;background:linear-gradient(to top,#1a4731,${c});animation-duration:${1.5+Math.random()*2.5}s;animation-delay:${Math.random()*2}s;`;
+    g.appendChild(b);
+  }
+})();
+
+/* ================================================ STARS ================================================ */
+(function buildStars(){
+  const s=document.getElementById('stars');
+  for(let i=0;i<90;i++){
+    const star=document.createElement('div');star.className='star';
+    const sz=1+Math.random()*3;
+    star.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*65}%;animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*3}s;`;
+    s.appendChild(star);
+  }
+})();
+
+/* ================================================ CLOUDS ================================================ */
+function makeCloud(x,y,scale=1,dur=44){
+  const c=document.createElement('div');c.className='cloud';
+  c.style.cssText=`left:${x}px;top:${y}px;animation-duration:${dur}s;animation-delay:0s;z-index:8;position:fixed;pointer-events:all;cursor:pointer;`;
+  c.onclick=()=>triggerRain();
+  const body=document.createElement('div');body.className='cloud-body';
+  body.style.cssText=`width:${120*scale}px;height:${54*scale}px;position:relative;`;
+  [{w:80,h:55,t:5,l:15},{w:100,h:60,t:0,l:25},{w:70,h:50,t:8,l:55},{w:60,h:45,t:12,l:75}].forEach(p=>{
+    const sp=document.createElement('span');
+    sp.style.cssText=`width:${p.w*scale}px;height:${p.h*scale}px;top:${p.t*scale}px;left:${p.l*scale}px;`;
+    body.appendChild(sp);
+  });
+  c.appendChild(body);document.getElementById('cloud-layer').appendChild(c);
+}
+makeCloud(-20,80,1.2,50);makeCloud(-180,120,0.85,38);makeCloud(-80,50,0.7,62);
+function addCloud(){makeCloud(-250,50+Math.random()*100,0.6+Math.random()*0.8,28+Math.random()*28);toast("☁️ Cloud incoming!");}
+
+/* ================================================ MODE ================================================ */
+function setMode(mode){
+  currentMode=mode;
+  const m=MODES[mode];
+  document.getElementById('sky-bg').style.background=m.bg;
+  document.body.style.background=m.bg;
+  const sm=document.getElementById('sunmoon');
+  sm.style.background=m.sun;sm.style.boxShadow=m.glow;
+  document.getElementById('stars').style.opacity=m.stars?'1':'0';
+  spawnFireflies(m.ff);
+  if(mode==='rain') triggerRain(); else stopRain();
+  document.querySelectorAll('.tool-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('btn-'+mode)?.classList.add('active');
+  const msgs={day:'☀️ Good day!',morning:'🌅 Rise & shine!',sunset:'🌇 Golden hour!',night:'🌙 Stars are out!',rain:'🌧️ Let it rain!'};
+  toast(msgs[mode]);
+}
+
+/* ================================================ RAIN ================================================ */
+function triggerRain(){
+  const rl=document.getElementById('rain-layer');
+  if(rainActive){stopRain();return;}
+  rainActive=true;rl.style.display='block';
+  for(let i=0;i<90;i++){
+    const d=document.createElement('div');d.className='raindrop';
+    d.style.cssText=`left:${Math.random()*100}%;height:${8+Math.random()*18}px;animation-duration:${0.45+Math.random()*0.55}s;animation-delay:${Math.random()*0.8}s;`;
+    rl.appendChild(d);
+  }
+  if(soundOn) startRainSound();
+  setTimeout(()=>document.getElementById('rainbow').classList.add('show'),3000);
+  toast('🌧️ Click a cloud to stop rain!');
+}
+function stopRain(){
+  rainActive=false;
+  const rl=document.getElementById('rain-layer');rl.style.display='none';rl.innerHTML='';
+  document.getElementById('rainbow').classList.remove('show');
+}
+
+/* ================================================ BUTTERFLIES follow cursor ================================================ */
+let butterflies=[];
+function spawnButterflies(){
+  const layer=document.getElementById('butterfly-layer');
+  const count=4+Math.floor(Math.random()*4);
+  for(let i=0;i<count;i++){
+    setTimeout(()=>{
+      const b=document.createElement('div');b.className='butterfly';
+      b.textContent=BUTTERFLY_EMOJIS[Math.floor(Math.random()*BUTTERFLY_EMOJIS.length)];
+      let x=80+Math.random()*(window.innerWidth-160);
+      let y=80+Math.random()*(window.innerHeight-200);
+      b.style.cssText=`left:${x}px;top:${y}px;pointer-events:all;`;
+      layer.appendChild(b);
+      butterflies.push(b);
+      let vx=0,vy=0,attracted=false;
+      function moveButter(){
+        if(!b.parentNode)return;
+        const dist=Math.hypot(mx-x,my-y);
+        if(dist<200){
+          vx+=(mx-x)*0.008;vy+=(my-y)*0.008;
+        } else {
+          vx+=(Math.random()-0.5)*2;vy+=(Math.random()-0.5)*2;
+        }
+        vx*=0.92;vy*=0.92;
+        x=Math.max(10,Math.min(window.innerWidth-50,x+vx));
+        y=Math.max(60,Math.min(window.innerHeight-200,y+vy));
+        b.style.left=x+'px';b.style.top=y+'px';
+        requestAnimationFrame(moveButter);
+      }
+      moveButter();
+      b.addEventListener('click',e=>{
+        e.stopPropagation();b.classList.add('click-catch');
+        butterfliesCaught++;document.getElementById('ct-butter').textContent=butterfliesCaught;
+        showScore('+5 🦋',e);toast(['🦋 Caught!','⚡ Quick!','🎉 Got it!','😂 Shook!'][Math.floor(Math.random()*4)]);
+        setTimeout(()=>b.remove(),500);
+      });
+      setTimeout(()=>{if(b.parentNode)b.remove();},14000+Math.random()*8000);
+    },i*420);
+  }
+  toast(`🦋 ${count} butterflies! They follow your cursor!`);
+}
+
+/* ================================================ LEAVES on scroll ================================================ */
+let lastScrollY=0;
+window.addEventListener('scroll',()=>{
+  const dy=Math.abs(window.scrollY-lastScrollY);
+  if(dy>60&&Math.random()<0.4) releaseLeaves(3);
+  lastScrollY=window.scrollY;
+},{ passive:true });
+
+function releaseLeaves(n=10){
+  for(let i=0;i<n;i++){
+    setTimeout(()=>{
+      const lf=document.createElement('div');lf.className='leaf';
+      lf.textContent=LEAF_EMOJIS[Math.floor(Math.random()*LEAF_EMOJIS.length)];
+      lf.style.cssText=`left:${Math.random()*100}%;top:-30px;font-size:${12+Math.random()*18}px;animation-duration:${3.5+Math.random()*3}s;animation-delay:${Math.random()*0.5}s;z-index:50;`;
+      document.body.appendChild(lf);setTimeout(()=>lf.remove(),8000);
+    },i*180);
+  }
+}
+
+/* ================================================ FIREFLIES ================================================ */
+function spawnFireflies(active){
+  const fl=document.getElementById('firefly-layer');fl.innerHTML='';
+  if(!active)return;
+  for(let i=0;i<22;i++){
+    const f=document.createElement('div');f.className='firefly';
+    f.style.cssText=`left:${Math.random()*90}%;top:${20+Math.random()*65}%;animation-duration:${1+Math.random()*2}s;animation-delay:${Math.random()*3}s;`;
+    fl.appendChild(f);
+  }
+}
+
+/* ================================================ PLANT ================================================ */
+function touchGrass(e){
+  plantWaters++;document.getElementById('ct-plant').textContent=plantWaters;
+  showScore('+1 🌱',e);
+  toast(['💧 Grass touched!','🌱 Growth!','🌿 Lush!','🌸 Blooming!','🌳 Gorgeous!'][Math.min(plantWaters-1,4)%5]);
+  releaseLeaves(6);
+}
+
+/* ================================================ RELAX MODE ================================================ */
+function activateRelax(){
+  setMode('sunset');
+  document.getElementById('stress-meter-fill').style.width='10%';
+  document.getElementById('stress-meter-label').textContent='Relax mode: Forest is embracing you 🌿';
+  document.getElementById('breath-ring').classList.add('active');
+  document.getElementById('breath-txt').textContent='Breathe';
+  releaseLeaves(12);spawnButterflies();
+  toast('🧘 Relax mode on. Breathe. The internet can wait.');
+}
+
+/* ================================================ FOREST WALK ================================================ */
+function forestWalk(){
+  setMode('morning');releaseLeaves(15);spawnButterflies();
+  let step=0;
+  const steps=['🌿 Step 1: Leave your device.','🌳 Step 2: Find a tree.','🐦 Step 3: Listen to birds.','🌸 Step 4: Notice a flower.','☁️ Step 5: Look at the sky.','✅ Walk complete. You are now outside.'];
+  const iv=setInterval(()=>{
+    if(step<steps.length){toast(steps[step++]);}
+    else clearInterval(iv);
+  },2200);
+}
+function runForestWalk(){forestWalk();}
+
+/* ================================================ SPIN WHEEL ================================================ */
+const canvas=document.getElementById('wheel-canvas');
+const ctx=canvas.getContext('2d');
+const W=canvas.width,CX=W/2,CY=W/2,R=W/2-10;
+const slices=WHEEL_ITEMS.length;
+const sliceAngle=(2*Math.PI)/slices;
+
+function drawWheel(angle=0){
+  ctx.clearRect(0,0,W,W);
+  for(let i=0;i<slices;i++){
+    const start=angle+i*sliceAngle;
+    const end=start+sliceAngle;
+    // Slice
+    ctx.beginPath();ctx.moveTo(CX,CY);ctx.arc(CX,CY,R,start,end);ctx.closePath();
+    ctx.fillStyle=WHEEL_COLORS[i%WHEEL_COLORS.length];
+    ctx.fill();ctx.strokeStyle='rgba(255,255,255,0.8)';ctx.lineWidth=2;ctx.stroke();
+    // Text
+    ctx.save();ctx.translate(CX,CY);ctx.rotate(start+sliceAngle/2);
+    ctx.textAlign='right';ctx.fillStyle='rgba(40,70,50,0.85)';
+    ctx.font='bold 13px Nunito, sans-serif';
+    ctx.fillText(WHEEL_ITEMS[i],R-12,5);
+    ctx.restore();
+  }
+  // Center circle
+  ctx.beginPath();ctx.arc(CX,CY,28,0,2*Math.PI);
+  ctx.fillStyle='#fff';ctx.fill();
+  ctx.strokeStyle='rgba(74,158,106,0.3)';ctx.lineWidth=3;ctx.stroke();
+}
+drawWheel();
+
+function spinWheel(){
+  if(wheelSpinning)return;
+  wheelSpinning=true;
+  document.getElementById('spin-btn').disabled=true;
+  document.getElementById('wheel-result').textContent='';
+  spinCount++;document.getElementById('ct-spin').textContent=spinCount;
+
+  const extraSpins=5+Math.random()*5;
+  const finalAngle=2*Math.PI*extraSpins+Math.random()*2*Math.PI;
+  const duration=3000+Math.random()*1500;
+  const startTime=performance.now();
+  const startAngle=wheelAngle;
+
+  function animate(now){
+    const elapsed=now-startTime;
+    const progress=Math.min(elapsed/duration,1);
+    const ease=1-Math.pow(1-progress,4);
+    wheelAngle=startAngle+finalAngle*ease;
+    drawWheel(wheelAngle);
+    if(progress<1){requestAnimationFrame(animate);}
+    else{
+      wheelSpinning=false;
+      document.getElementById('spin-btn').disabled=false;
+      // Figure out which slice is at top (pointer at -PI/2)
+      const normalised=(((-wheelAngle%(2*Math.PI))+2*Math.PI+Math.PI*1.5)%(2*Math.PI));
+      const idx=Math.floor(normalised/sliceAngle)%slices;
+      const picked=WHEEL_ITEMS[idx];
+      document.getElementById('wheel-result').textContent=`✨ Activity: ${picked}!`;
+      toast(`🎯 Spin says: ${picked}! Go do it!`);
+      releaseLeaves(8);
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+/* ================================================ HOBBIES ================================================ */
+(function buildHobbies(){
+  const grid=document.getElementById('hobby-grid');
+  HOBBIES.forEach(h=>{
+    const c=document.createElement('div');c.className='hobby-circle';
+    c.innerHTML=`<span class="icon">${h.icon}</span><div class="label">${h.name}</div><div class="badge">0</div>`;
+    c.onclick=e=>doHobby(h,c,e);
+    c.style.margin='0 auto';
+    grid.appendChild(c);
+  });
+})();
+
+function doHobby(h,card,e){
+  hobbyScores[h.key]++;hobbyDone++;
+  document.getElementById('ct-hobby').textContent=hobbyDone;
+  card.querySelector('.badge').textContent=hobbyScores[h.key];
+  const msgs=HOBBY_MSGS[h.key];
+  toast(msgs[Math.floor(Math.random()*msgs.length)]);
+  showScore(`+1 ${h.icon}`,e);
+}
+
+/* ================================================ STRESS METER ================================================ */
+function setStress(level,label){
+  stressLevel=level;
+  document.getElementById('stress-meter-fill').style.width=level+'%';
+  document.getElementById('stress-meter-label').textContent=label;
+  document.querySelectorAll('.stress-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  const sq=STRESS_QUOTES[level];
+  document.getElementById('stress-quote').textContent=sq[Math.floor(Math.random()*sq.length)];
+  if(level>=60){
+    triggerRain();
+    document.getElementById('breath-ring').classList.add('active');
+    document.getElementById('breath-txt').textContent=level>=80?'BREATHE':'Breathe';
+  } else {
+    stopRain();
+    document.getElementById('breath-ring').classList.remove('active');
+  }
+  if(level>=80){
+    releaseLeaves(16);spawnButterflies();
+    toast('🌿 Nature is deploying emergency calm! Hold on!');
+  } else if(level>=60){
+    toast('🌧️ Rain started. Let it wash the stress away.');
+  } else {
+    toast('😌 Stay calm. The forest approves your vibe.');
+  }
+}
+
+/* ================================================ MEDITATION TIMER ================================================ */
+function setMedTime(mins,btn){
+  if(medRunning)return;
+  medTotalSecs=mins*60;medSecsLeft=mins*60;
+  updateMedDisplay();
+  document.querySelectorAll('.med-opt-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function updateMedDisplay(){
+  const m=Math.floor(medSecsLeft/60).toString().padStart(2,'0');
+  const s=(medSecsLeft%60).toString().padStart(2,'0');
+  document.getElementById('med-time-display').textContent=`${m}:${s}`;
+  const progress=1-(medSecsLeft/medTotalSecs);
+  const circ=2*Math.PI*85;
+  document.getElementById('med-timer-circle').style.strokeDashoffset=circ*(1-progress);
+}
+const MED_MOODS=['The forest is with you. 🌳','Breathe in. Breathe out. 🍃','You are a tree. Rooted. 🌲','Nothing to check. Just breathe. 🌿','The birds are singing for you. 🐦'];
+let moodIdx=0;
+function toggleMed(){
+  if(!medRunning){
+    medRunning=true;
+    document.getElementById('med-start').textContent='⏹ Stop Session';
+    document.getElementById('med-mood-q').textContent=MED_MOODS[moodIdx++%MED_MOODS.length];
+    setMode('night');
+    medInterval=setInterval(()=>{
+      medSecsLeft--;updateMedDisplay();
+      if(medSecsLeft%30===0) document.getElementById('med-mood-q').textContent=MED_MOODS[moodIdx++%MED_MOODS.length];
+      if(medSecsLeft<=0){
+        clearInterval(medInterval);medRunning=false;
+        medSecsLeft=medTotalSecs;updateMedDisplay();
+        document.getElementById('med-start').textContent='▶ Begin Session';
+        toast('🌸 Session complete! You are now 10% more tree. 🌳');
+        setMode('morning');releaseLeaves(20);
+      }
+    },1000);
+  } else {
+    clearInterval(medInterval);medRunning=false;
+    medSecsLeft=medTotalSecs;updateMedDisplay();
+    document.getElementById('med-start').textContent='▶ Begin Session';
+    document.getElementById('med-mood-q').textContent='';
+    toast('⏹ Session stopped. Come back when ready. 🌿');
+  }
+}
+updateMedDisplay();
+
+/* ================================================ FUNNY FEATURES ================================================ */
+function activateDetox(){
+  document.getElementById('detox-overlay').classList.add('show');
+  releaseLeaves(20);
+}
+function closeDetox(){
+  document.getElementById('detox-overlay').classList.remove('show');
+  toast('🌿 Welcome back. You are now 40% more plant-based.');
+  releaseLeaves(10);
+}
+function emergencyGrass(){
+  setMode('day');releaseLeaves(25);spawnButterflies();
+  toast('🚨 EMERGENCY GRASS DEPLOYED. You are being saved by nature.');
+  setTimeout(()=>toast('🌿 Grass successfully touched. Crisis averted.'),3500);
+}
+function goOutsideReminder(){
+  let count=0;
+  const msgs=['⏰ Hey. Go outside.','🌿 Seriously. Outside.','🌳 The trees are asking for you.','☀️ Sun is literally free. Go get it.','🚶 Your legs still work. Use them.'];
+  const iv=setInterval(()=>{
+    toast(msgs[count++]);
+    if(count>=msgs.length)clearInterval(iv);
+  },2500);
+}
+function showOnlineTooLong(){
+  const mins=Math.floor((Date.now()-startTime)/60000);
+  toast(`📺 You've been online ${mins}min. Plants have grown. You haven't.`);
+  setTimeout(()=>toast('🌿 Consider: grass. It exists outside.'),3500);
+}
+function natureAccepted(){
+  document.getElementById('accepted-overlay').classList.add('show');
+  releaseLeaves(30);spawnButterflies();
+}
+function closeAccepted(){
+  document.getElementById('accepted-overlay').classList.remove('show');
+  toast('🌳 You are now a certified forest creature. Welcome home.');
+}
+
+/* ================================================ SOUND SYSTEM (Web Audio API) ================================================ */
+let audioCtx=null, gainNode=null, soundSources={}, soundBuffers={};
+function initAudio(){
+  if(audioCtx)return;
+  audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  gainNode=audioCtx.createGain();gainNode.gain.value=0.4;gainNode.connect(audioCtx.destination);
+}
+function createNoise(type){
+  initAudio();
+  const buf=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate);
+  const data=buf.getChannelData(0);
+  for(let i=0;i<data.length;i++) data[i]=(Math.random()*2-1);
+  return buf;
+}
+function playAmbience(type){
+  if(!audioCtx)return;
+  stopAmbience(type);
+  const buf=audioCtx.createBuffer(1,audioCtx.sampleRate*3,audioCtx.sampleRate);
+  const data=buf.getChannelData(0);
+  if(type==='rain'){
+    for(let i=0;i<data.length;i++) data[i]=(Math.random()*2-1)*0.8;
+  } else if(type==='wind'){
+    for(let i=0;i<data.length;i++){
+      const t=i/audioCtx.sampleRate;
+      data[i]=(Math.random()*2-1)*0.4*Math.sin(t*0.5);
+    }
+  } else if(type==='birds'){
+    for(let i=0;i<data.length;i++){
+      const t=i/audioCtx.sampleRate;
+      data[i]=Math.sin(t*1400*(1+Math.sin(t*6)*0.3))*0.1*(Math.random()<0.002?1:0);
+    }
+  } else {
+    for(let i=0;i<data.length;i++) data[i]=(Math.random()*2-1)*0.15;
+  }
+  const src=audioCtx.createBufferSource();src.buffer=buf;src.loop=true;
+  const filt=audioCtx.createBiquadFilter();
+  if(type==='rain'){filt.type='bandpass';filt.frequency.value=1200;filt.Q.value=0.5;}
+  else if(type==='wind'){filt.type='lowpass';filt.frequency.value=400;}
+  else if(type==='birds'){filt.type='highpass';filt.frequency.value=800;}
+  else{filt.type='lowpass';filt.frequency.value=600;}
+  src.connect(filt);filt.connect(gainNode);src.start();
+  soundSources[type]=src;
+}
+function stopAmbience(type){
+  if(soundSources[type]){try{soundSources[type].stop();}catch(e){}delete soundSources[type];}
+}
+function startRainSound(){if(soundOn)playAmbience('rain');}
+function toggleSound(){
+  soundOn=!soundOn;
+  const btn=document.getElementById('sound-btn');
+  const vw=document.getElementById('vol-wrap');
+  if(soundOn){
+    initAudio();audioCtx.resume();
+    btn.textContent='🔊 Sounds On';btn.classList.add('on');
+    vw.classList.add('show');
+    playAmbience('forest');
+    if(rainActive)playAmbience('rain');
+    toast('🔊 Nature sounds on! Listen...');
+    startSoundVis();
+  } else {
+    btn.textContent='🔇 Sounds Off';btn.classList.remove('on');
+    vw.classList.remove('show');
+    Object.keys(soundSources).forEach(stopAmbience);
+    toast('🔇 Sounds off. Still cozy though.');
+    stopSoundVis();
+  }
+}
+function setVolume(v){if(gainNode)gainNode.gain.value=parseFloat(v);}
+
+/* Sound visualizer */
+let visFrame=null;
+function startSoundVis(){
+  const c=document.getElementById('sound-vis');c.classList.add('show');
+  const ctx2=c.getContext('2d');
+  function draw(){
+    ctx2.clearRect(0,0,80,40);
+    const bars=8;
+    for(let i=0;i<bars;i++){
+      const h=4+Math.random()*28;
+      ctx2.fillStyle=`rgba(74,158,106,${0.4+Math.random()*0.6})`;
+      ctx2.beginPath();
+      ctx2.roundRect(i*(80/bars)+2,40-h,(80/bars)-4,h,2);
+      ctx2.fill();
+    }
+    visFrame=requestAnimationFrame(draw);
+  }
+  draw();
+}
+function stopSoundVis(){
+  cancelAnimationFrame(visFrame);
+  document.getElementById('sound-vis').classList.remove('show');
+}
+
+/* ================================================ QUOTES ================================================ */
+let qIdx=0;
+function newQuote(){
+  qIdx=(qIdx+1)%QUOTES.length;
+  const el=document.getElementById('quote-txt');
+  el.style.opacity='0';el.style.transform='translateY(-6px)';el.style.transition='all 0.28s';
+  setTimeout(()=>{el.textContent=QUOTES[qIdx];el.style.opacity='1';el.style.transform='translateY(0)';},300);
+}
+setInterval(newQuote,9000);
+
+/* ================================================ TIMER ================================================ */
+setInterval(()=>{
+  const diff=Math.floor((Date.now()-startTime)/1000);
+  const m=Math.floor(diff/60).toString().padStart(2,'0');
+  const s=(diff%60).toString().padStart(2,'0');
+  document.getElementById('ct-timer').textContent=`${m}:${s}`;
+},1000);
+
+/* ================================================ SCORE POP ================================================ */
+function showScore(text,e){
+  const p=document.createElement('div');p.className='score-pop';p.textContent=text;
+  const x=(e?.clientX||window.innerWidth/2)-30;
+  const y=(e?.clientY||window.innerHeight/2)-20;
+  p.style.cssText=`left:${x}px;top:${y}px;`;
+  document.body.appendChild(p);setTimeout(()=>p.remove(),1300);
+}
+
+/* ================================================ TOAST ================================================ */
+let toastT=null;
+function toast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+/* ================================================ SCROLL REVEAL ================================================ */
+const ro=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis');}),{threshold:0.12});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+/* ================================================ AUTO EVENTS ================================================ */
+setInterval(()=>{if(Math.random()<0.3)releaseLeaves(4);},18000);
+setInterval(()=>{if(Math.random()<0.2)spawnButterflies();},25000);
+setInterval(()=>{if(Math.random()<0.25)addCloud();},30000);
+
+/* ================================================ INIT ================================================ */
+setStress(30,'😐 Meh');
+setTimeout(()=>toast('🌿 Welcome! Touch buttons. Chase butterflies. Spin the wheel!'),900);
+</script>
+</body>
+</html>
